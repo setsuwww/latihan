@@ -1,92 +1,94 @@
-    const titleInput = document.getElementById("idTitle");
-    const textInput = document.getElementById("idText");
-    const categorySelect = document.getElementById("idCategory");
-    const app = document.getElementById("app");
-    const addBtn = document.getElementById("addBtn");
+  const titleInput = document.getElementById("idTitle");
+  const textInput = document.getElementById("idText");
+  const categoryInput = document.getElementById("idCategory");
+  const app = document.getElementById("app");
+  const addBtn = document.getElementById("addBtn");
 
-    // Modal elements
-    const editTitle = document.getElementById("editTitle");
-    const editText = document.getElementById("editText");
-    const editCategory = document.getElementById("editCategory");
-    const editIndex = document.getElementById("editIndex");
-    const saveEditBtn = document.getElementById("saveEditBtn");
-    const editModal = new bootstrap.Modal(document.getElementById("editModal"));
+  const editModal = document.getElementById("editModal");
+  const editIndex = document.getElementById("editIndex");
+  const editTitle = document.getElementById("editTitle");
+  const editText = document.getElementById("editText");
+  const editCategory = document.getElementById("editCategory");
+  const saveEditBtn = document.getElementById("saveEditBtn");
 
-    // Data storage
-    let posts = [];
+  let posts = JSON.parse(localStorage.getItem("posts")) || [];
 
-    function renderPosts() {
-      app.innerHTML = "";
-      posts.forEach((post, index) => {
-        const col = document.createElement("div");
-        col.className = "col-md-4 mb-4";
-        col.innerHTML = `
-          <div class="card shadow-sm h-100">
-            <div class="card-body">
-              <h5 class="card-title">${post.title}</h5>
-              <p class="card-text">${post.text}</p>
-              <span class="badge bg-${
-                post.category === "info"
-                  ? "info"
-                  : post.category === "warning"
-                  ? "warning text-dark"
-                  : "success"
-              }">${post.category}</span>
-            </div>
-            <div class="card-footer d-flex justify-content-between">
-              <button class="btn btn-sm btn-outline-success" onclick="editPost(${index})">Edit</button>
-              <button class="btn btn-sm btn-outline-danger" onclick="deletePost(${index})">Delete</button>
-            </div>
-          </div>
-        `;
-        app.appendChild(col);
-      });
-    }
+  function saveToLocalStorage() {
+    localStorage.setItem("posts", JSON.stringify(posts));
+  }
 
-    function addPost() {
-      if (!titleInput.value || !textInput.value || !categorySelect.value) {
-        return alert("Isi semua field dulu!");
-      }
-      posts.push({
-        title: titleInput.value,
-        text: textInput.value,
-        category: categorySelect.value,
-      });
-      renderPosts();
+  function renderPosts() {
+    app.innerHTML = "";
+    posts.forEach((post, i) => {
+      const card = document.createElement("div");
+      const color =
+        post.category === "pending"
+          ? "bg-white border-yellow-200"
+          : post.category === "failed"
+          ? "bg-white border-red-200"
+          : "bg-white border-green-200";
 
-      // reset input
-      titleInput.value = "";
-      textInput.value = "";
-      categorySelect.value = "";
-    }
-
-    function deletePost(index) {
-      if (confirm("Yakin mau hapus post ini?")) {
-        posts.splice(index, 1);
-        renderPosts();
-      }
-    }
-
-    function editPost(index) {
-      editIndex.value = index;
-      editTitle.value = posts[index].title;
-      editText.value = posts[index].text;
-      editCategory.value = posts[index].category;
-      editModal.show();
-    }
-
-    saveEditBtn.addEventListener("click", () => {
-      const index = editIndex.value;
-      posts[index] = {
-        title: editTitle.value,
-        text: editText.value,
-        category: editCategory.value,
-      };
-      renderPosts();
-      editModal.hide();
+      card.className = `border ${color} rounded-xl shadow p-4 flex flex-col hover:shadow-lg transition`;
+      card.innerHTML = `
+        <h3 class="text-lg font-semibold mb-2">${post.title}</h3>
+        <p class="text-gray-700 flex-1">${post.text}</p>
+        <div class="mt-4 flex space-x-2">
+          <button onclick="editPost(${i})" class="px-2 py-1 text-sm rounded-lg bg-blue-500 text-white hover:bg-blue-600">Edit</button>
+          <button onclick="deletePost(${i})" class="px-2 py-1 text-sm rounded-lg bg-red-500 text-white hover:bg-red-600">Delete</button>
+        </div>
+      `;
+      app.appendChild(card);
     });
+  }
 
-    addBtn.addEventListener("click", addPost);
-
-    // initial render
+  addBtn.addEventListener("click", () => {
+    if (!titleInput.value || !textInput.value || !categoryInput.value) {
+      alert("Isi semua field!");
+      return;
+    }
+    posts.push({
+      title: titleInput.value,
+      text: textInput.value,
+      category: categoryInput.value,
+    });
+    saveToLocalStorage();
+    titleInput.value = "";
+    textInput.value = "";
+    categoryInput.value = "";
     renderPosts();
+  });
+
+  window.editPost = (i) => {
+    editIndex.value = i;
+    editTitle.value = posts[i].title;
+    editText.value = posts[i].text;
+    editCategory.value = posts[i].category;
+    editModal.classList.remove("hidden");
+    editModal.classList.add("flex");
+  };
+
+  window.deletePost = (i) => {
+    posts.splice(i, 1);
+    saveToLocalStorage();
+    renderPosts();
+  };
+
+  saveEditBtn.addEventListener("click", () => {
+    const i = editIndex.value;
+    posts[i] = {
+      title: editTitle.value,
+      text: editText.value,
+      category: editCategory.value,
+    };
+    saveToLocalStorage();
+    renderPosts();
+    closeModal();
+  });
+
+  function closeModal() {
+    editModal.classList.add("hidden");
+    editModal.classList.remove("flex");
+  }
+
+  // render awal dari localStorage
+  renderPosts();
