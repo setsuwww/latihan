@@ -3,106 +3,348 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Todolist</title>
+  <title>Todolist Dashboard - Modern UI</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
-  <div class="container mx-auto px-4 py-8">
-    <h1 class="text-3xl font-bold text-blue-600 mb-6">Todolist mini</h1>
-
-    <!-- Form Create -->
-    <div class="bg-white shadow rounded-xl p-6 mb-6">
-      <h2 class="text-xl font-semibold mb-4">Create task</h2>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <input
-          type="text"
-          id="idTitle"
-          placeholder="Masukan Judul..."
-          class="border rounded-xl px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="text"
-          id="idText"
-          placeholder="Masukan Text..."
-          class="border rounded-xl px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <select
-          id="idCategory"
-          class="border rounded-xl px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">-- Pilih Kategori --</option>
-          <option value="pending">Pending</option>
-          <option value="failed">Failed</option>
-          <option value="success">Success</option>
-        </select>
-        <button
-          id="addBtn"
-          class="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-4 py-1"
-        >
-          Add
-        </button>
+<body class="bg-neutral-100 min-h-screen text-neutral-900">
+  <!-- Dashboard Layout -->
+  <div class="flex h-screen relative">
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden" onclick="toggleSidebar()"></div>
+    
+    <!-- Sidebar for Filters and History -->
+    <aside id="sidebar" class="w-64 bg-white border-r border-neutral-200 p-6 flex flex-col gap-6 absolute md:relative inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform duration-300 md:transition-none hidden md:block">
+      <h2 class="text-xl font-bold text-neutral-800">Dashboard</h2>
+      
+      <!-- Filter Section -->
+      <div>
+        <h3 class="text-lg font-semibold mb-2">Filters</h3>
+        <div class="flex flex-col gap-2">
+          <button id="filterAll" class="px-4 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-sm font-medium">All</button>
+          <button id="filterPending" class="px-4 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-sm font-medium">Pending</button>
+          <button id="filterSuccess" class="px-4 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-sm font-medium">Success</button>
+          <button id="filterFailed" class="px-4 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-sm font-medium">Failed</button>
+        </div>
       </div>
-    </div>
-
-    <!-- Card Container -->
-    <div id="app" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      
+      <!-- History Section -->
+      <div class="flex-1 overflow-y-auto">
+        <h3 class="text-lg font-semibold mb-2">History</h3>
+        <ul id="historyList" class="space-y-2 text-sm text-neutral-600"></ul>
+      </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+      <div class="max-w-7xl mx-auto">
+        <!-- Header with Search and Create -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
+          <div class="flex items-center justify-between w-full md:w-auto">
+            <h1 class="text-2xl md:text-3xl font-bold text-neutral-800">Todolist Dashboard</h1>
+            <button id="menuBtn" class="md:hidden text-neutral-800 focus:outline-none">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="flex items-center gap-4 w-full md:w-auto">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search tasks..."
+              class="w-full md:w-64 border border-neutral-300 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
+            />
+          </div>
+        </div>
+        
+        <!-- Form Create -->
+        <div class="bg-white border border-neutral-200 shadow-md rounded-2xl p-4 md:p-6 mb-6 md:mb-8">
+          <h2 class="text-xl font-semibold mb-4">Create Task</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label for="idTitle" class="block text-sm font-medium text-neutral-600 mb-1">Judul <span class="text-red-500">*</span></label>
+              <input
+                type="text"
+                id="idTitle"
+                placeholder="Masukan Judul..."
+                class="w-full border border-neutral-300 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black transition-shadow"
+              />
+            </div>
+            <div>
+              <label for="idText" class="block text-sm font-medium text-neutral-600 mb-1">Deskripsi <span class="text-red-500">*</span></label>
+              <input
+                type="text"
+                id="idText"
+                placeholder="Masukan Text..."
+                class="w-full border border-neutral-300 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black transition-shadow"
+              />
+            </div>
+            <div class="flex items-end">
+              <button
+                id="addBtn"
+                class="w-full bg-black hover:bg-neutral-800 text-white rounded-xl px-3 py-2 transition-colors"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Card Container -->
+        <div id="app" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"></div>
+      </div>
+    </main>
   </div>
-
+  
   <!-- Modal Edit -->
   <div
     id="editModal"
-    class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50"
+    class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50"
   >
-    <div class="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
-      <h3 class="text-xl font-bold mb-4">Edit Post</h3>
+    <div class="bg-white rounded-2xl shadow-lg w-full max-w-md p-6 mx-4">
+      <h3 class="text-xl font-bold mb-4">Edit Task</h3>
       <input type="hidden" id="editIndex" />
-
       <div class="mb-3">
-        <label class="block font-medium mb-1">Judul</label>
+        <label for="editTitle" class="block font-medium mb-1">Judul</label>
         <input
           type="text"
           id="editTitle"
-          class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="w-full border border-neutral-300 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black transition-shadow"
         />
       </div>
       <div class="mb-3">
-        <label class="block font-medium mb-1">Text</label>
+        <label for="editText" class="block font-medium mb-1">Text</label>
         <input
           type="text"
           id="editText"
-          class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="w-full border border-neutral-300 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black transition-shadow"
         />
       </div>
-      <div class="mb-3">
-        <label class="block font-medium mb-1">Kategori</label>
-        <select
-          id="editCategory"
-          class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="pending">Pending</option>
-          <option value="failed">Failed</option>
-          <option value="success">Success</option>
-        </select>
-      </div>
-
       <div class="flex justify-end gap-3 mt-4">
         <button
           onclick="closeModal()"
-          class="px-4 py-2 rounded-lg bg-gray-300 hover:bg-gray-400"
+          class="px-4 py-2 rounded-xl bg-neutral-200 hover:bg-neutral-300 transition-colors"
         >
           Cancel
         </button>
         <button
           id="saveEditBtn"
-          class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700"
+          class="px-4 py-2 rounded-xl bg-black text-white hover:bg-neutral-800 transition-colors"
         >
           Save
         </button>
       </div>
     </div>
   </div>
-
-  <script src="./main.js"></script>
-
+  
+<script>
+  const titleInput = document.getElementById("idTitle");
+  const textInput = document.getElementById("idText");
+  const app = document.getElementById("app");
+  const addBtn = document.getElementById("addBtn");
+  const editModal = document.getElementById("editModal");
+  const editIndex = document.getElementById("editIndex");
+  const editTitle = document.getElementById("editTitle");
+  const editText = document.getElementById("editText");
+  const saveEditBtn = document.getElementById("saveEditBtn");
+  const searchInput = document.getElementById("searchInput");
+  const historyList = document.getElementById("historyList");
+  
+  // Filters buttons
+  const filterAll = document.getElementById("filterAll");
+  const filterPending = document.getElementById("filterPending");
+  const filterSuccess = document.getElementById("filterSuccess");
+  const filterFailed = document.getElementById("filterFailed");
+  
+  // Mobile menu
+  const menuBtn = document.getElementById("menuBtn");
+  const sidebar = document.getElementById("sidebar");
+  const sidebarOverlay = document.getElementById("sidebarOverlay");
+  
+  function toggleSidebar() {
+    sidebar.classList.toggle("hidden");
+    sidebar.classList.toggle("translate-x-0");
+    sidebar.classList.toggle("-translate-x-full");
+    sidebarOverlay.classList.toggle("hidden");
+  }
+  
+  menuBtn.addEventListener("click", toggleSidebar);
+  
+  // Ambil data dari localStorage atau kosongkan
+  let posts = JSON.parse(localStorage.getItem("posts")) || [];
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  
+  let currentFilter = "all"; // Default filter
+  
+  function saveToLocalStorage() {
+    localStorage.setItem("posts", JSON.stringify(posts));
+    localStorage.setItem("history", JSON.stringify(history));
+  }
+  
+  function addToHistory(message) {
+    const timestamp = new Date().toLocaleString();
+    history.push({ message, timestamp });
+    if (history.length > 50) history.shift(); // Limit history to 50 entries
+    renderHistory();
+    saveToLocalStorage();
+  }
+  
+  function renderHistory() {
+    historyList.innerHTML = "";
+    history.forEach((entry) => {
+      const li = document.createElement("li");
+      li.className = "bg-neutral-100 p-2 rounded-lg";
+      li.innerHTML = `<span class="font-medium">${entry.timestamp}</span>: ${entry.message}`;
+      historyList.appendChild(li);
+    });
+  }
+  
+  function renderPosts() {
+    app.innerHTML = "";
+    let filteredPosts = posts.filter((post) => {
+      if (currentFilter !== "all") {
+        return post.category === currentFilter;
+      }
+      return true;
+    });
+    
+    const searchTerm = searchInput.value.toLowerCase();
+    if (searchTerm) {
+      filteredPosts = filteredPosts.filter((post) =>
+        post.title.toLowerCase().includes(searchTerm) ||
+        post.text.toLowerCase().includes(searchTerm)
+      );
+    }
+    
+    filteredPosts.forEach((post, i) => {
+      const originalIndex = posts.indexOf(post); // Get original index for actions
+      const card = document.createElement("div");
+      const statusStyle = {
+        pending: "border-neutral-300 bg-white hover:shadow-lg",
+        success: "border-green-300 bg-white hover:shadow-lg",
+        failed: "border-red-300 bg-white hover:shadow-lg",
+      };
+      card.className = `border rounded-2xl shadow-md p-5 flex flex-col transition-shadow duration-300 ${statusStyle[post.category]}`;
+      card.innerHTML = `
+        <h3 class="text-lg font-semibold mb-1">${post.title}</h3>
+        <p class="text-neutral-700 flex-1 mb-3">${post.text}</p>
+        <div class="flex items-center justify-between">
+          <select onchange="updateStatus(${originalIndex}, this.value)"
+            class="rounded-xl border border-neutral-300 px-2 py-1 text-sm focus:ring-2 focus:ring-black">
+            <option value="pending" ${post.category === "pending" ? "selected" : ""}>Pending</option>
+            <option value="success" ${post.category === "success" ? "selected" : ""}>Success</option>
+            <option value="failed" ${post.category === "failed" ? "selected" : ""}>Failed</option>
+          </select>
+          <div class="flex gap-3">
+            ${
+              post.category === "pending"
+                ? `
+                  <button onclick="editPost(${originalIndex})" class="text-blue-600 hover:underline text-sm">Edit</button>
+                  <button onclick="deletePost(${originalIndex})" class="text-red-600 hover:underline text-sm">Delete</button>
+                `
+                : post.category === "success"
+                ? `<button onclick="deletePost(${originalIndex})" class="px-3 py-1 text-xs rounded-xl bg-green-600 text-white hover:bg-green-700 transition-colors">Complete</button>`
+                : `<button onclick="deletePost(${originalIndex})" class="px-3 py-1 text-xs rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors">Remove</button>`
+            }
+          </div>
+        </div>
+      `;
+      app.appendChild(card);
+    });
+    saveToLocalStorage();
+  }
+  
+  addBtn.addEventListener("click", () => {
+    if (!titleInput.value || !textInput.value) {
+      alert("Isi semua field!");
+      return;
+    }
+    const newTitle = titleInput.value;
+    posts.push({
+      title: newTitle,
+      text: textInput.value,
+      category: "pending",
+    });
+    addToHistory(`Task created: ${newTitle}`);
+    titleInput.value = "";
+    textInput.value = "";
+    renderPosts();
+  });
+  
+  window.editPost = (i) => {
+    editIndex.value = i;
+    editTitle.value = posts[i].title;
+    editText.value = posts[i].text;
+    editModal.classList.remove("hidden");
+    editModal.classList.add("flex");
+  };
+  
+  window.deletePost = (i) => {
+    const deletedTitle = posts[i].title;
+    addToHistory(`Task deleted: ${deletedTitle}`);
+    posts.splice(i, 1);
+    renderPosts();
+  };
+  
+  window.updateStatus = (i, newStatus) => {
+    const oldStatus = posts[i].category;
+    posts[i].category = newStatus;
+    addToHistory(`Status changed for "${posts[i].title}": ${oldStatus} -> ${newStatus}`);
+    renderPosts();
+  };
+  
+  saveEditBtn.addEventListener("click", () => {
+    const i = editIndex.value;
+    const oldTitle = posts[i].title;
+    posts[i].title = editTitle.value;
+    posts[i].text = editText.value;
+    addToHistory(`Task edited: ${oldTitle} -> ${posts[i].title}`);
+    renderPosts();
+    closeModal();
+  });
+  
+  window.closeModal = () => {
+    editModal.classList.add("hidden");
+    editModal.classList.remove("flex");
+  };
+  
+  // Search event
+  searchInput.addEventListener("input", renderPosts);
+  
+  // Filter events
+  filterAll.addEventListener("click", () => {
+    currentFilter = "all";
+    renderPosts();
+    if (window.innerWidth < 768) toggleSidebar();
+  });
+  filterPending.addEventListener("click", () => {
+    currentFilter = "pending";
+    renderPosts();
+    if (window.innerWidth < 768) toggleSidebar();
+  });
+  filterSuccess.addEventListener("click", () => {
+    currentFilter = "success";
+    renderPosts();
+    if (window.innerWidth < 768) toggleSidebar();
+  });
+  filterFailed.addEventListener("click", () => {
+    currentFilter = "failed";
+    renderPosts();
+    if (window.innerWidth < 768) toggleSidebar();
+  });
+  
+  // Render pertama kali
+  renderPosts();
+  renderHistory();
+</script>
 </body>
 </html>
